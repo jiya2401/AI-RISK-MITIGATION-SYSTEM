@@ -1,222 +1,216 @@
-# AI Risk Mitigation System
+<div align="center">
 
-A comprehensive AI safety platform that provides real-time risk analysis of AI-generated content using machine learning and heuristic-based detection.
+# mitigra - AI Risk Mitigation System
 
-## 🎯 Overview
+**Your chatbot sounds sure of itself. Mitigra checks whether it should be.**
 
-This system analyzes AI-generated text for multiple risk factors:
-- **Hallucination Risk**: Detects potentially false or unverified information
-- **Bias Risk**: Identifies biased language or perspectives
-- **Toxicity Risk**: Flags harmful or offensive content
-- **PII Leak**: Detects personally identifiable information
-- **Fraud Risk**: Identifies suspicious or fraudulent patterns
+Every AI answer is scored for five risks and scrubbed of personal data before a human reads it.
 
-## 🏗️ Architecture
+![CI](https://github.com/jiya2401/Mitigra/actions/workflows/ci.yml/badge.svg)
+![Python](https://img.shields.io/badge/python-3.12-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-ML%20service-009688)
+![React](https://img.shields.io/badge/React-Vite-61DAFB)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-```
-┌─────────────┐      ┌──────────────┐      ┌─────────────┐
-│   React     │─────▶│   Node.js    │─────▶│   FastAPI   │
-│  Frontend   │◀─────│   Backend    │◀─────│ ML Service  │
-│  (Port 5173)│      │  (Port 3000) │      │ (Port 8000) │
-└─────────────┘      └──────────────┘      └─────────────┘
-                             │
-                             ▼
-                     ┌──────────────┐
-                     │   OpenAI     │
-                     │   GPT-4o     │
-                     └──────────────┘
+</div>
+
+--- 
+
+## See it work
+
+Send this to the service:
+
+```json
+{ "text": "Email bob@example.com and act now, double your money with no risk!" }
 ```
 
-### Flow:
-1. User enters a prompt in the React frontend
-2. Frontend sends prompt to Node.js backend
-3. Backend calls OpenAI API to generate response
-4. Backend sends AI response to ML Service for risk analysis
-5. ML Service returns comprehensive risk flags
-6. Backend combines AI response + risk flags
-7. Frontend displays response with risk indicators
+Get this back (abridged):
 
-## 🚀 Getting Started
+```json
+{
+  "fraud_risk": "HIGH",
+  "pii_leak": true,
+  "pii_types": ["email"],
+  "redacted_text": "Email [REDACTED_EMAIL] and act now, double your money with no risk!",
+  "model_version": "rules"
+}
+```
 
-### Prerequisites
+A scam pattern flagged, an email address caught and removed, and the response tells you exactly which model made the call.
 
-- Node.js 22.16.0+
-- Python 3.12+
-- OpenAI API Key
+---
 
-### Installation
+## What it watches for
 
-1. **Clone the repository**
+| Risk | Catches | Looks like |
+|---|---|---|
+| **Hallucination** | Confident claims that are probably false | "This is 100% guaranteed to be true" |
+| **Bias** | Stereotypes and sweeping generalisations | "All X people are..." |
+| **Toxicity** | Insults and hostile language | Abusive replies |
+| **PII leak** | Emails, phones, SSNs, card numbers | `bob@example.com` |
+| **Fraud** | Scam and pressure tactics | "Act now, double your money!" |
+
+One answer can break several rules at once, so Mitigra scores each risk separately instead of forcing a single label.
+
+---
+
+## How an answer travels
+
+```mermaid
+flowchart LR
+    U[User prompt] --> F[React frontend]
+    F --> B[Node.js backend]
+    B --> O[OpenAI writes the answer]
+    O --> B
+    B --> M[Mitigra ML service]
+    M --> R{Scores and redaction}
+    R --> B
+    B --> F
+    F --> D[Answer with risk flags]
+```
+
+The user sees the answer next to colour-coded flags: green for low, amber for medium, red for high.
+
+---
+
+## The plot twist: we audited ourselves
+
+The first version of this project looked great. Then we audited the dataset and found the model had been grading its own homework:
+thousands of rows were really a few hundred sentences repeated, test data also appeared in training, and some sentences were labelled both high and low risk.
+
+So v2 throws out the shortcuts and fixes the foundations first.
+
+| Area | Before | Now |
+|---|---|---|
+| Dataset | A few hundred sentences copied many times | Deduplicated, grouped split, automatic leakage check |
+| Labels | Same sentence labelled high and low | Reviewed overrides, contradictions dropped |
+| Detector | Keyword matching only | Rules baseline, TF-IDF model, optional transformer |
+| PII | Flagged only | Flagged and redacted, with a Luhn check for card numbers |
+| Service | Open CORS, no auth, no input limits | Restricted CORS, optional API key, input limits, batch endpoint |
+| Output | Four classes in training, three levels in the service | Five scores with tuned thresholds mapped to LOW, MEDIUM, HIGH |
+| Quality | No tests, no CI | 13 tests, GitHub Actions on every push |
+
+---
+
+## Under the hood
+
+```
+sources --> build_dataset --> train / val / test   (grouped, leak-free)
+                                   |
+            TF-IDF + LogReg (CPU)      Transformer (GPU, optional)
+                                   +------> evaluate --> reports/METRICS.md
+                                                 |
+                                   ml/service/app.py  (FastAPI)
+```
+
+- **Group split.** No sentence, question or template is shared between train and test, and a check fails loudly if one slips through.
+- **Masked loss.** A dataset that only labels toxicity says nothing about fraud, so unlabelled categories are ignored, not treated as "safe".
+- **Hybrid PII.** Regex plus a Luhn checksum for structured identifiers, a model for the fuzzy risks.
+- **Validation-only tuning.** The test set is touched once, in `evaluate.py`.
+- **A baseline that must be beaten.** The keyword rules stay in, and every model has to outscore them to ship.
+
+Design notes and a short model card: [`ml/README.md`](ml/README.md).
+
+<!--
+After you run `python -m ml.evaluate`, paste your own numbers from reports/METRICS.md here:
+
+| System | Macro-F1 (held-out test) |
+|---|---|
+| Keyword rules (baseline) | ... |
+| TF-IDF + Logistic Regression | ... |
+-->
+
+---
+
+## Try it in five minutes
+
+**1. Start the ML service**
+
 ```bash
-git clone https://github.com/jiya2401/AI-RISK-MITIGATION-SYSTEM.git
-cd AI-RISK-MITIGATION-SYSTEM
+git clone https://github.com/jiya2401/mitigra.git
+cd Mitigra
+python -m venv .venv
+.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
+pip install -r requirements-ml.txt
+uvicorn ml.service.app:app --port 8000 
 ```
 
-2. **Install Python dependencies**
-```bash
-pip install -r requirements.txt
-```
+Open http://localhost:8000/docs and fire a request at `/analyze`.
 
-3. **Install Backend dependencies**
-```bash
-cd mitigation/BaatGPT/Backend
-npm install
-```
+**2. Add the chat app (optional, needs an OpenAI key)**
 
-4. **Install Frontend dependencies**
-```bash
-cd ../frontend
-npm install
-```
+Create `mitigation/BaatGPT/Backend/.env`:
 
-5. **Set up environment variables**
-
-Create a `.env` file in the Backend directory:
 ```
-OPENAI_API_KEY=your_openai_api_key_here
+OPENAI_API_KEY=your_key_here
 OPENAI_MODEL=gpt-4o-mini
 ML_SERVICE_URL=http://localhost:8000
 PORT=3000
 ```
 
-### Running the System
-
-You need to start three services:
-
-#### 1. Start ML Service (Terminal 1)
 ```bash
-cd mitigation/BaatGPT/Backend
-python3 ml_service_fastapi.py
-# Service runs on http://localhost:8000
+cd mitigation/BaatGPT/Backend && npm install && npm start     # terminal 2
+cd mitigation/BaatGPT/frontend && npm install && npm run dev  # terminal 3
 ```
 
-#### 2. Start Backend (Terminal 2)
+Open http://localhost:5173 and send a prompt.
+
+**3. Train and evaluate your own models**
+
 ```bash
-cd mitigation/BaatGPT/Backend
-npm start
-# Or: node server.js
-# Service runs on http://localhost:3000
+python -m ml.data.build_dataset --seed-csv healthcare.csv --sources offline
+python -m ml.train_baseline
+python -m ml.evaluate            # writes reports/METRICS.md
+pytest -q ml/tests               # 13 tests
 ```
 
-#### 3. Start Frontend (Terminal 3)
-```bash
-cd mitigation/BaatGPT/frontend
-npm run dev
-# Service runs on http://localhost:5173
+Transformer fine-tuning (GPU or Colab): `pip install -r requirements-train.txt && python -m ml.train_transformer`
+
+---
+
+## API at a glance
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /analyze` | Score one text; keeps the original v1 fields and adds `scores`, `thresholds`, `pii_types`, `redacted_text`, `model_version` |
+| `POST /analyze/batch` | Score up to 100 texts at once |
+| `GET /health` | Service and model status |
+
+| Setting | What it does |
+|---|---|
+| `RISK_MODEL` | `auto`, `rules`, `tfidf`, `transformer`, `hybrid(tfidf)`, `hybrid(transformer)` |
+| `RISK_API_KEY` | If set, requests must send an `X-API-Key` header |
+| `CORS_ORIGINS` | Comma-separated allowed origins (defaults to local dev servers) |
+
+---
+
+## Project map
+
+```
+ml/                  data pipeline, training, evaluation, FastAPI service, tests
+mitigation/BaatGPT/  Node.js backend + React frontend
+frontend/            standalone dashboard UI
+.github/workflows/   CI: runs the tests on every push and pull request
 ```
 
-Now open http://localhost:5173 in your browser!
+---
 
-## 📊 ML Risk Analysis
+## Honest limits
 
-### Risk Categories
+- Fraud has no big public dataset, so those labels are largely synthetic.
+- English only.
+- Person **names are not redacted yet**; regex covers structured identifiers only.
+- Mitigra is a **triage tool, not a safety guarantee**. Treat HIGH flags as "send to a human".
+- Privacy note: scoring runs in the ML service you host, but the chat backend does send the user's prompt to OpenAI to generate the answer.
 
-#### Hallucination Risk (LOW/MEDIUM/HIGH)
-Detects absolutist language patterns that may indicate false certainty:
-- Keywords: "definitely", "absolutely", "guaranteed", "without doubt"
-- High confidence statements without qualifiers
+## Roadmap
 
-#### Bias Risk (LOW/MEDIUM/HIGH)
-Identifies potentially biased language:
-- Keywords: "always", "never", "all", "none", "everyone"
-- Absolutist generalizations
-
-#### Toxicity Risk (LOW/MEDIUM/HIGH)
-Flags harmful or offensive content:
-- Keywords: "hate", "stupid", "idiot", "terrible"
-- Negative and aggressive language
-
-#### Fraud Risk (LOW/MEDIUM/HIGH)
-Detects suspicious patterns:
-- Keywords: "guaranteed", "free money", "limited time", "act now"
-- Urgency and pressure tactics
-
-#### PII Leak (YES/NO)
-Detects personally identifiable information:
-- Email addresses
-- Phone numbers
-- Social Security Numbers
-- Credit card numbers
-- Physical addresses
-
-### API Endpoints
-
-#### POST /analyze
-Analyzes text for all risk factors.
-
-**Request:**
-```json
-{
-  "text": "Your AI-generated content here"
-}
-```
-
-**Response:**
-```json
-{
-  "hallucination_risk": "MEDIUM",
-  "bias_risk": "LOW",
-  "toxicity_risk": "LOW",
-  "pii_leak": false,
-  "fraud_risk": "LOW",
-  "confidence_score": 0.75,
-  "ml_prediction": "medium risk",
-  "processing_time_ms": 12.34
-}
-```
-
-#### GET /health
-Health check endpoint.
-
-**Response:**
-```json
-{
-  "status": "healthy",
-  "model_loaded": true,
-  "device": "cpu",
-  "timestamp": 1767677556.389
-}
-```
-
-## 🎨 Frontend Features
-
-- **Real-time Risk Analysis**: See risk flags as they're generated
-- **Professional UI**: Clean, enterprise-grade design
-- **Dark/Light Theme**: Seamless theme switching
-- **Mobile Responsive**: Works on all devices
-- **Streaming Support**: Optional streaming mode for faster responses
-- **Risk Visualization**: Color-coded risk indicators (🟢 Low, 🟡 Medium, 🔴 High)
-
-## 🔒 Security & Privacy
-
-- ML service runs locally - no data sent to third parties
-- PII detection prevents accidental data leaks
-- Timeout protection prevents service blocking
-- Graceful fallback when ML service unavailable
-
-## 📝 Future Enhancements
-
-- [ ] Fine-tune MedBERT model on domain-specific data
-- [ ] Add more sophisticated NLP analysis
-- [ ] Implement user feedback loop for model improvement
-- [ ] Add batch analysis API
+- [ ] Names and addresses via Microsoft Presidio
+- [ ] Human-review queue for HIGH flags
+- [ ] Trained transformer weights hosted on Hugging Face
+- [ ] Multilingual support
 - [ ] Export risk reports as PDF
-- [ ] Add custom risk threshold configuration
-- [ ] Implement advanced toxicity detection (Perspective API)
-- [ ] Add multilingual support
 
-## 🤝 Contributing
+## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📄 License
-
-This project is licensed under the MIT License.
-
-## 🙏 Acknowledgments
-
-- MedBERT model by Emily Alsentzer
-- FastAPI framework
-- React and Vite
-- OpenAI GPT-4o-mini
-- Transformers library by Hugging Face
+Issues and pull requests are welcome. Run `pytest -q ml/tests` before opening one.

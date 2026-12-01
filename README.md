@@ -1,6 +1,6 @@
 <div align="center">
 
-# Mitigra 
+# mitigra 
 
 ### AI Risk Mitigation System 
 

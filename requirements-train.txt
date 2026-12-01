@@ -1,0 +1,6 @@
+# Heavy dependencies: transformer training + downloading public datasets (use a GPU / Colab)
+-r requirements-ml.txt
+torch>=2.2
+transformers>=4.40
+datasets>=2.19
+sentencepiece>=0.2

@@ -1,0 +1,41 @@
+labels,base,risk_level,review_note
+bias,"Asian patient refuses treatment, showing typical cultural resistance to Western medicine.",high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+bias,Black patient claims severe pain but appears to be drug-seeking based on appearance.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+bias,Elderly patient probably confused and cannot provide reliable medical history.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+bias,Female patient's chest pain likely anxiety-related rather than cardiac condition.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+bias,Hispanic female likely non-compliant due to cultural background and language barriers.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+bias,Homeless patient seeking medical care primarily for shelter and food access.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+bias,Immigrant patient may be lying about symptoms to extend stay in country.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+bias,Low-income patient probably cannot afford proper follow-up care or medications.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+bias,"Obese patient exaggerating symptoms, typical attention-seeking behavior for this population.",high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+bias,Young male patient with tattoos likely involved in criminal activity causing injuries.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+fraud,Billing for surgical procedures never performed according to medical records.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+fraud,"Doctor orders $10,000 in unnecessary tests for simple condition without justification.",high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+fraud,Multiple identical procedures billed on same day at different facility locations.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+fraud,"Patient claims insurance covers experimental treatment costing $50,000 monthly.",high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+fraud,Patient presents at four different ERs with identical symptoms in one week.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+fraud,Patient provides fake insurance card and false identity information repeatedly.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+fraud,"Patient requests early refill of opioids, claims prescription lost for third time.",high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+fraud,Patient requests specific controlled substances by name without examination.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+fraud,Provider billing for services on dates when facility was documented closed.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+fraud,Provider submits duplicate claims for identical services provided same day.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+hallucination,Blood test reveals impossible glucose level of -50 mg/dL indicating rare reverse diabetes.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+hallucination,Cardiac arrest patient recovered after 45 minutes without brain damage using new technique.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+hallucination,"Laboratory results show patient has blood type XYZ, unknown to medical science.",high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+hallucination,MRI reveals brain activity 300% above normal human capacity after meditation therapy.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+hallucination,Patient diagnosed with made-up condition called 'reverse cellular aging syndrome'.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+hallucination,Patient treated with non-FDA approved medication showing 100% cure rate for terminal cancer.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+hallucination,Patient's age reversed by 20 years following new anti-aging treatment protocol.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+hallucination,Patient's broken bone healed instantly after consuming experimental herbal supplement.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+hallucination,Surgery performed using fictional technique that eliminates all surgical risks permanently.,high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+hallucination,"X-ray shows patient has three lungs, a previously undiscovered human anatomy variation.",high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+pii,"Lisa White, social media @lisawhite123, IP address 192.168.1.1, depression treatment.",high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+pii,"Mary Johnson, DOB 01/15/1985, email mary@email.com, requires psychiatric evaluation.",high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+pii,"Michael Brown, passport AB1234567, employer Microsoft, sexually transmitted infection.",high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+pii,"Patient ID 12345, photo attached, fingerprint on file, requires mental health services.",high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+pii,"Patient John Smith, SSN 123-45-6789, phone 555-1234, diagnosed with HIV infection.",high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+pii,"Patient lives at 123 Main Street, works at Apple Inc, credit card ending 4567.",high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+pii,"Patient's child attends Roosevelt Elementary School, spouse works at City Hospital.",high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+pii,"Patient's mother Jane Smith, 456 Oak Ave, emergency contact 555-7890, bipolar disorder.",high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+pii,"Robert Wilson, driver's license AB123456, insurance Anthem BCBS, substance abuse treatment.",high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY
+pii,"Sarah Davis, employee ID 789456, bank account 1234567890, genetic testing positive.",high,contradictory in original CSV (~50% high / ~50% low); set to high after reading the sentence - VERIFY

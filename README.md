@@ -1,20 +1,23 @@
-<div align="center">
+<<div align="center">
 
-# mitigra - AI Risk Mitigation System
+# Mitigra
 
-**Your chatbot sounds sure of itself. Mitigra checks whether it should be.**
+### AI Risk Mitigation System 
 
-Every AI answer is scored for five risks and scrubbed of personal data before a human reads it.
+*LLMs are fluent, fast, and occasionally very wrong.*
+*Mitigra reads every answer before your users do, flags what could hurt them, and blacks out the personal data.*
+
+**Hallucination &nbsp;|&nbsp; Bias &nbsp;|&nbsp; Toxicity &nbsp;|&nbsp; PII leaks &nbsp;|&nbsp; Fraud**
 
 ![CI](https://github.com/jiya2401/Mitigra/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-ML%20service-009688)
 ![React](https://img.shields.io/badge/React-Vite-61DAFB)
-![License](https://img.shields.io/badge/license-MIT-green)
+
 
 </div>
 
---- 
+---
 
 ## See it work
 
